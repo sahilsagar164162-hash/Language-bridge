@@ -1,0 +1,13 @@
+{
+  "name": "bhashabridge-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gemini proxy and quota guard for BhashaBridge. No dependencies.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
