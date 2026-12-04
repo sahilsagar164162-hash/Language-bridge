@@ -29,27 +29,35 @@ class AppBackground extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: -140,
-          right: -90,
+          top: -170,
+          right: -110,
           child: _Orb(
-            color: Brand.coral.withValues(alpha: p.isDark ? 0.22 : 0.30),
-            size: 320,
+            color: Brand.rose.withValues(alpha: p.isDark ? 0.34 : 0.28),
+            size: 380,
           ),
         ),
         Positioned(
-          top: 180,
-          left: -130,
+          top: 120,
+          left: -160,
           child: _Orb(
-            color: Brand.violet.withValues(alpha: p.isDark ? 0.20 : 0.18),
-            size: 300,
+            color: Brand.violet.withValues(alpha: p.isDark ? 0.30 : 0.20),
+            size: 360,
           ),
         ),
         Positioned(
-          bottom: -160,
-          right: -80,
+          bottom: -190,
+          right: -100,
           child: _Orb(
-            color: Brand.teal.withValues(alpha: p.isDark ? 0.14 : 0.16),
-            size: 300,
+            color: Brand.indigo.withValues(alpha: p.isDark ? 0.24 : 0.15),
+            size: 380,
+          ),
+        ),
+        Positioned(
+          bottom: 40,
+          left: -120,
+          child: _Orb(
+            color: Brand.teal.withValues(alpha: p.isDark ? 0.16 : 0.13),
+            size: 280,
           ),
         ),
         Positioned.fill(child: child),
@@ -71,9 +79,7 @@ class _Orb extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ),
+          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
         ),
       ),
     );
@@ -89,7 +95,7 @@ class SoftCard extends StatelessWidget {
     this.onTap,
     this.gradient,
     this.border = true,
-    this.radius = 26,
+    this.radius = 28,
   });
 
   final Widget child;
@@ -110,8 +116,12 @@ class SoftCard extends StatelessWidget {
         color: gradient == null ? p.surface : null,
         gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
-        border: border && gradient == null
-            ? Border.all(color: p.line)
+        border: border
+            ? Border.all(
+                color: gradient == null
+                    ? (p.isDark ? Colors.white.withValues(alpha: 0.07) : p.line)
+                    : Colors.white.withValues(alpha: 0.16),
+              )
             : null,
         boxShadow: p.cardShadow,
       ),
@@ -198,12 +208,18 @@ class _GradientButtonState extends State<GradientButton> {
               : null,
           decoration: BoxDecoration(
             gradient: grad,
-            borderRadius: BorderRadius.circular(19),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
             boxShadow: [
               BoxShadow(
-                color: Brand.coral.withValues(alpha: 0.28),
-                blurRadius: 22,
-                offset: const Offset(0, 10),
+                color: Brand.rose.withValues(alpha: 0.36),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
+              ),
+              BoxShadow(
+                color: Brand.violet.withValues(alpha: 0.18),
+                blurRadius: 44,
+                offset: const Offset(0, 18),
               ),
             ],
           ),
@@ -321,16 +337,30 @@ class RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    final btn = Material(
-      color: background ?? p.surface.withValues(alpha: 0.8),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(icon, size: size * 0.48, color: color ?? p.ink),
+    final btn = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: background ?? p.surface.withValues(alpha: 0.9),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: p.isDark ? Colors.white.withValues(alpha: 0.08) : p.line,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: p.isDark ? 0.32 : 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Icon(icon, size: size * 0.46, color: color ?? p.ink),
         ),
       ),
     );
@@ -425,9 +455,7 @@ class ChoicePill extends StatelessWidget {
           gradient: selected ? p.heroGradient : null,
           color: selected ? null : p.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? Colors.transparent : p.line,
-          ),
+          border: Border.all(color: selected ? Colors.transparent : p.line),
           boxShadow: selected
               ? [
                   BoxShadow(
@@ -483,10 +511,10 @@ class SectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
+                fontSize: 18.5,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
+              ),
             ),
           ),
           if (action != null)
@@ -494,15 +522,19 @@ class SectionHeader extends StatelessWidget {
               onPressed: onAction,
               style: TextButton.styleFrom(
                 foregroundColor: p.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: const Size(0, 32),
+                backgroundColor: p.primary.withValues(alpha: 0.10),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                minimumSize: const Size(0, 30),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(99),
+                ),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
                 action!,
                 style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
                 ),
               ),
             ),
@@ -533,63 +565,86 @@ class AvatarBubble extends StatelessWidget {
     final p = Palette.of(context);
     final colors = Brand.avatarGradient(seed);
     final dot = size * 0.26;
+    final outer = size + (ring ? 7 : 0);
+    final inner = size - (ring ? 2 : 0);
+
     return SizedBox(
-      width: size + (ring ? 6 : 0),
-      height: size + (ring ? 6 : 0),
+      width: outer,
+      height: outer,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
-            width: size + (ring ? 6 : 0),
-            height: size + (ring ? 6 : 0),
-            padding: EdgeInsets.all(ring ? 3 : 0),
-            decoration: boxShadowHelper(ring, colors),
+            width: outer,
+            height: outer,
+            padding: EdgeInsets.all(ring ? 2.5 : 0),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: ring
+                  ? SweepGradient(
+                      colors: [...colors, Brand.amber, colors.first],
+                    )
+                  : null,
+              boxShadow: [
+                BoxShadow(
+                  color: colors.first.withValues(alpha: 0.36),
+                  blurRadius: 22,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
             child: Container(
+              padding: EdgeInsets.all(ring ? 2 : 0),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: colors,
-                ),
+                color: ring ? p.bg : null,
+                gradient: ring
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: colors,
+                      ),
               ),
-              child: Center(
-                child: Text(emoji, style: TextStyle(fontSize: size * 0.44)),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: colors,
+                  ),
+                ),
+                child: Center(
+                  child: Text(emoji, style: TextStyle(fontSize: inner * 0.44)),
+                ),
               ),
             ),
           ),
           if (online != null)
             Positioned(
-              right: ring ? 4 : 0,
-              bottom: ring ? 4 : 0,
+              right: ring ? 5 : 0,
+              bottom: ring ? 5 : 0,
               child: Container(
                 width: dot,
                 height: dot,
                 decoration: BoxDecoration(
                   color: online! ? p.accent : p.muted,
                   shape: BoxShape.circle,
-                  border: Border.all(color: p.surface, width: 2.5),
+                  border: Border.all(color: p.bg, width: 2.5),
+                  boxShadow: online!
+                      ? [
+                          BoxShadow(
+                            color: p.accent.withValues(alpha: 0.6),
+                            blurRadius: 10,
+                          ),
+                        ]
+                      : null,
                 ),
               ),
             ),
         ],
       ),
-    );
-  }
-
-  BoxDecoration boxShadowHelper(bool ring, List<Color> colors) {
-    return BoxDecoration(
-      shape: BoxShape.circle,
-      color: ring ? Colors.white : null,
-      boxShadow: ring
-          ? [
-              BoxShadow(
-                color: colors.first.withValues(alpha: 0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ]
-          : null,
     );
   }
 }
@@ -863,7 +918,9 @@ class EmptyState extends StatelessWidget {
             ),
             shape: BoxShape.circle,
           ),
-          child: Center(child: Text(emoji, style: const TextStyle(fontSize: 38))),
+          child: Center(
+            child: Text(emoji, style: const TextStyle(fontSize: 38)),
+          ),
         ),
         const SizedBox(height: 18),
         Text(
@@ -896,9 +953,7 @@ Future<T?> showAppSheet<T>(
     builder: (ctx) {
       final p = Palette.of(ctx);
       return Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(ctx).bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
         child: Container(
           decoration: BoxDecoration(
             color: p.surface,
@@ -941,12 +996,7 @@ void showToast(BuildContext context, String message) {
 
 /// A friendly section label used inside sheets.
 class SheetTitle extends StatelessWidget {
-  const SheetTitle({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.emoji,
-  });
+  const SheetTitle({super.key, required this.title, this.subtitle, this.emoji});
 
   final String title;
   final String? subtitle;
@@ -970,9 +1020,8 @@ class SheetTitle extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontSize: 20,
-                      ),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontSize: 20),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),

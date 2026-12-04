@@ -1490,6 +1490,12 @@ abstract class AppLocalizations {
   /// **'Your badges'**
   String get yourBadges;
 
+  /// No description provided for @youLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youLabel;
+
   /// No description provided for @startLesson.
   ///
   /// In en, this message translates to:

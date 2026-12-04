@@ -776,6 +776,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourBadges => 'Your badges';
 
   @override
+  String get youLabel => 'You';
+
+  @override
   String get startLesson => 'Start lesson';
 
   @override

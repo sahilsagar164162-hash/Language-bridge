@@ -771,6 +771,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get yourBadges => 'आपके बैज';
 
   @override
+  String get youLabel => 'आप';
+
+  @override
   String get startLesson => 'पाठ शुरू करें';
 
   @override

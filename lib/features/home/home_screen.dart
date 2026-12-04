@@ -39,7 +39,9 @@ class _HomeScreenState extends State<HomeScreen> {
       (x) => !state.completedLessons.contains(x.id),
       orElse: () => lessons.last,
     );
-    final done = lessons.where((x) => state.completedLessons.contains(x.id)).length;
+    final done = lessons
+        .where((x) => state.completedLessons.contains(x.id))
+        .length;
     final progress = lessons.isEmpty ? 0.0 : done / lessons.length;
     final topic = kTopicCards[_topicIndex % kTopicCards.length];
 
@@ -51,30 +53,121 @@ class _HomeScreenState extends State<HomeScreen> {
           FadeSlideIn(
             child: Row(
               children: [
-                AvatarBubble(emoji: me.avatar, seed: me.name, size: 48, ring: true),
-                const SizedBox(width: 12),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    gradient: Brand.gradientAurora,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Brand.rose.withValues(alpha: 0.35),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Center(
+                    child: Text('🌉', style: TextStyle(fontSize: 22)),
+                  ),
+                ),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l.homeGreeting(me.name.split(' ').first),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 20,
-                            ),
+                        l.appName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 19,
+                          letterSpacing: -0.7,
+                        ),
                       ),
                       Text(
-                        l.homeSubtitle,
-                        style: TextStyle(color: p.muted, fontSize: 12),
+                        '${languageByCode(me.nativeLang).flag} '
+                        '${languageName(me.nativeLang)}  ↔  '
+                        '${languageName(me.learningLang)} '
+                        '${languageByCode(me.learningLang).flag}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: p.muted,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 _StreakFlame(streak: state.streak),
+                const SizedBox(width: 9),
+                GestureDetector(
+                  onTap: () => widget.onNavigate(4),
+                  child: AvatarBubble(
+                    emoji: me.avatar,
+                    seed: me.name,
+                    size: 42,
+                    ring: true,
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 30),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.homeGreeting(me.name.split(' ').first),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontSize: 30, height: 1.05),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l.homeSubtitle,
+                  style: TextStyle(color: p.muted, fontSize: 12.5),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (online.isNotEmpty) ...[
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 50),
+              child: SizedBox(
+                height: 96,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  itemCount: online.length + 1,
+                  separatorBuilder: (_, __) => const SizedBox(width: 13),
+                  itemBuilder: (context, i) {
+                    if (i == 0) {
+                      return _StoryBubble(
+                        emoji: me.avatar,
+                        label: l.youLabel,
+                        seed: me.name,
+                        isMine: true,
+                        onTap: () => widget.onNavigate(4),
+                      );
+                    }
+                    final partner = online[i - 1];
+                    return _StoryBubble(
+                      emoji: partner.avatar,
+                      label: partner.name.split(' ').first,
+                      seed: partner.id,
+                      online: partner.online,
+                      onTap: () => _openChat(partner),
+                    );
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           FadeSlideIn(
             delay: const Duration(milliseconds: 60),
             child: Row(
@@ -140,6 +233,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Colors.white.withValues(alpha: 0.10),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 8,
+                    top: 28,
+                    child: Opacity(
+                      opacity: 0.18,
+                      child: Text(
+                        '🌍',
+                        style: TextStyle(
+                          fontSize: 118,
+                          shadows: [
+                            Shadow(
+                              color: Colors.white.withValues(alpha: 0.25),
+                              blurRadius: 30,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -244,7 +356,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               height: 40,
                               child: Stack(
                                 children: [
-                                  for (var i = 0; i < online.take(4).length; i++)
+                                  for (
+                                    var i = 0;
+                                    i < online.take(4).length;
+                                    i++
+                                  )
                                     Positioned(
                                       left: i * 22.0,
                                       child: Container(
@@ -288,7 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
             )
           else
             SizedBox(
-              height: 156,
+              height: 198,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,
@@ -324,7 +440,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Center(
-                      child: Text(topic.emoji, style: const TextStyle(fontSize: 26)),
+                      child: Text(
+                        topic.emoji,
+                        style: const TextStyle(fontSize: 26),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -463,10 +582,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           Text(
                             '${l.minutes(nextLesson.minutes)} · ${l.xpShort(nextLesson.xp)}',
-                            style: TextStyle(
-                              color: p.muted,
-                              fontSize: 11.5,
-                            ),
+                            style: TextStyle(color: p.muted, fontSize: 11.5),
                           ),
                         ],
                       ),
@@ -521,7 +637,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Text(
                     l.demoModeBody,
-                    style: TextStyle(color: p.muted, fontSize: 10.8, height: 1.4),
+                    style: TextStyle(
+                      color: p.muted,
+                      fontSize: 10.8,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ],
@@ -546,14 +666,16 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.onNavigate(1);
       return;
     }
-    context.read<AppState>().setTopic(partner.id, topic.prompt.resolve(context.locale));
+    context.read<AppState>().setTopic(
+      partner.id,
+      topic.prompt.resolve(context.locale),
+    );
     _openChat(partner);
   }
 
   void _openTutor(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const TutorScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const TutorScreen()));
   }
 }
 
@@ -622,7 +744,15 @@ class _MiniStat extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 19, color: color),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -656,6 +786,82 @@ class _MiniStat extends StatelessWidget {
   }
 }
 
+class _StoryBubble extends StatelessWidget {
+  const _StoryBubble({
+    required this.emoji,
+    required this.label,
+    required this.seed,
+    required this.onTap,
+    this.online,
+    this.isMine = false,
+  });
+
+  final String emoji;
+  final String label;
+  final String seed;
+  final VoidCallback onTap;
+  final bool? online;
+  final bool isMine;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 66,
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AvatarBubble(
+                  emoji: emoji,
+                  seed: seed,
+                  size: 58,
+                  ring: true,
+                  online: online,
+                ),
+                if (isMine)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 21,
+                      height: 21,
+                      decoration: BoxDecoration(
+                        gradient: p.heroGradient,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: p.bg, width: 2),
+                      ),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        size: 13,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: isMine ? p.ink : p.muted,
+                fontSize: 10,
+                fontWeight: isMine ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _OnlineCard extends StatelessWidget {
   const _OnlineCard({required this.partner, required this.onTap});
   final Partner partner;
@@ -665,81 +871,139 @@ class _OnlineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final l = context.l10n;
+    final cover = Brand.coverGradient(partner.id);
+
     return SizedBox(
-      width: 132,
+      width: 148,
       child: SoftCard(
-        padding: const EdgeInsets.all(13),
-        radius: 20,
+        padding: EdgeInsets.zero,
+        radius: 22,
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                AvatarBubble(
-                  emoji: partner.avatar,
-                  seed: partner.id,
-                  size: 40,
-                  online: partner.online,
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
+              child: Container(
+                height: 92,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: cover,
+                  ),
                 ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Brand.teal.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    partner.level.code,
-                    style: const TextStyle(
-                      color: Brand.teal,
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w800,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -18,
+                      bottom: -30,
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.14),
+                        ),
+                      ),
                     ),
-                  ),
+                    Center(
+                      child: Text(
+                        partner.avatar,
+                        style: const TextStyle(fontSize: 42),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.26),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          partner.level.code,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 9,
+                      right: 9,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: partner.online
+                              ? const Color(0xFF7CF7C4)
+                              : Colors.white54,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.black.withValues(alpha: 0.2),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 9),
-            Text(
-              partner.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
               ),
             ),
-            Text(
-              languageName(partner.nativeLang),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: p.muted, fontSize: 10.5),
-            ),
-            const Spacer(),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    partner.interests
-                        .take(2)
-                        .map((i) => kInterestEmoji[i] ?? '')
-                        .join(' '),
-                    style: const TextStyle(fontSize: 12),
-                  ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      partner.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      '${languageByCode(partner.nativeLang).flag} '
+                      '${languageName(partner.nativeLang)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: p.muted, fontSize: 10.5),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: p.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '${l.sayHi} →',
+                        style: TextStyle(
+                          color: p.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  l.sayHi,
-                  style: TextStyle(
-                    color: p.primary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 10.5,
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
